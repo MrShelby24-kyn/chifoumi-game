@@ -37,7 +37,7 @@ export default function Page() {
 
   if (!started) return <Home onPlay={() => setStarted(true)} />;
   return (
-    <main className="min-h-dvh overflow-x-hidden p-3">
+    <main className="min-h-dvh overflow-x-hidden p-2 sm:p-3">
       <button onClick={() => { reset(); setStarted(false); }} className="rounded-full bg-black/30 px-4 py-2 text-sm font-bold">← Accueil</button>
       <div className="my-2 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">
         {[false, true].map((v) => (

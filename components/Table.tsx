@@ -4,6 +4,7 @@ import { motion, MotionConfig } from "motion/react";
 import Hand3D from "@/components/Hand3D";
 import { shareCard } from "@/lib/share";
 import { useArm } from "@/lib/arm";
+import { db } from "@/lib/db";
 import { judge, MOVES, type Move, type Outcome } from "@/lib/game";
 
 export type Result = { mine: Move; theirs: Move; n: number };
@@ -16,6 +17,14 @@ export default function Table({ them, target, score, locked, result, over, onPla
   const [log, setLog] = useState<Result[]>([]);
   const [time, setTime] = useState(20);
   const arm = useArm();
+  const [me, setMe] = useState("Moi");
+  useEffect(() => {
+    db?.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const { data: p } = await db!.from("profiles").select("pseudo").eq("id", data.user.id).single();
+      if (p) setMe(p.pseudo);
+    });
+  }, []);
   const [icons, setIcons] = useState<string[]>([]);
 
   // Une nouvelle manche : les poings se secouent, puis les gestes se révèlent.
@@ -42,7 +51,7 @@ export default function Table({ them, target, score, locked, result, over, onPla
   const outcome = shown ? judge(result.mine, result.theirs) : null;
   const won = score[0] > score[1];
   const card = (move: Move | null) => (
-    <div className="grid h-28 w-20 place-items-center rounded-xl border border-amber-200/30 bg-black/50 p-1 text-xs font-bold">
+    <div className="grid h-20 w-16 place-items-center sm:h-28 sm:w-20 rounded-xl border border-amber-200/30 bg-black/50 p-1 text-xs font-bold">
       {move === null ? <span className="brand text-4xl">?</span> : <>{icons[move] && <img src={icons[move]} alt="" />}{MOVES[move]}</>}
     </div>
   );
@@ -75,12 +84,12 @@ export default function Table({ them, target, score, locked, result, over, onPla
           ))}
         </div>
 
-        <div className="relative h-[clamp(13rem,min(38vw,42vh),25rem)] w-full overflow-hidden">
+        <div className="relative h-[19rem] w-full overflow-hidden sm:h-[clamp(15rem,min(38vw,42vh),25rem)]">
           {[0, 1].map((side) => {
             const winner = done && (side ? !won : won);
             const loser = done && !winner;
             return (
-            <motion.div key={side} className={`absolute top-1/2 w-[48%] -translate-y-1/2 ${side ? "right-0" : "left-0"}`}
+            <motion.div key={side} className={`absolute top-1/2 -translate-y-1/2 sm:w-[46%] ${done ? "w-[40%]" : "w-1/2"} ${side ? "right-0" : "left-0"}`}
               initial={{ x: side ? 300 : -300 }}
               animate={phase === "shake" ? { x: 0, y: [0, -45, 0, -45, 0, -45, 0], scale: 1 } : { x: 0, y: winner ? [0, -28, 0] : loser ? 30 : 0, scale: winner ? 1.12 : loser ? 0.88 : 1 }}
               transition={{ duration: phase === "shake" ? 1.5 : 0.6, y: winner ? { repeat: Infinity, duration: 0.8 } : undefined }}>
@@ -92,17 +101,17 @@ export default function Table({ them, target, score, locked, result, over, onPla
             </motion.div>
             );
           })}
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2" aria-live="polite">
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between gap-2 py-1 sm:justify-center" aria-live="polite">
             {done ? (
               <>
-                <p className="brand text-4xl text-amber-300">{won ? "Victoire" : "Défaite"}</p>
-                <p className="brand text-5xl">{score[0]} – {score[1]}</p>
-                <button onClick={onAgain} className="rounded-full bg-amber-300 px-6 py-2 font-bold text-emerald-950">Rejouer</button>
-                <button onClick={() => shareCard(them, score, stake)} className="rounded-full bg-white/15 px-6 py-2 font-bold">Partager ma carte</button>
+                <p className="brand text-3xl text-amber-300 sm:text-4xl">{won ? "Victoire" : "Défaite"}</p>
+                <p className="brand text-3xl sm:text-5xl">{score[0]} – {score[1]}</p>
+                <div className="flex gap-2 text-sm"><button onClick={onAgain} className="pointer-events-auto rounded-full bg-amber-300 px-6 py-2 font-bold text-emerald-950">Rejouer</button>
+                <button onClick={() => shareCard({ me, them, score, stake, icons, rounds: log })} className="pointer-events-auto rounded-full bg-white/15 px-6 py-2 font-bold">Partager ma carte</button></div>
               </>
             ) : (
               <>
-                {open && <div className="brand grid size-16 place-items-center rounded-full border-4 border-amber-300 text-3xl">{time}</div>}
+                {open && <div className="brand grid size-14 place-items-center rounded-full border-4 border-amber-300 text-3xl">{time}</div>}
                 {outcome && <motion.p initial={{ scale: 0 }} animate={{ scale: 1 }} className="brand text-4xl text-amber-300">{WORD[outcome]}</motion.p>}
                 <div className="flex items-center gap-2">
                   {card(shown ? result.mine : locked)}<b className="brand text-2xl text-amber-300">VS</b>{card(shown ? result.theirs : null)}
@@ -119,7 +128,7 @@ export default function Table({ them, target, score, locked, result, over, onPla
         <div className="flex justify-center gap-3">
           {MOVES.map((name, i) => (
             <motion.button key={name} disabled={!open} onClick={() => onPlay(i as Move)} whileHover={{ y: -12, rotate: 0 }} whileTap={{ scale: 0.92 }}
-              style={{ rotate: (i - 1) * 6 }} className={`h-36 w-24 rounded-2xl border-2 bg-emerald-950 p-2 font-bold shadow-xl disabled:opacity-40 ${locked === i ? "border-amber-300" : "border-white/20"}`}>
+              style={{ rotate: (i - 1) * 6 }} className={`h-28 w-24 rounded-2xl sm:h-36 border-2 bg-emerald-950 p-2 font-bold shadow-xl disabled:opacity-40 ${locked === i ? "border-amber-300" : "border-white/20"}`}>
               {icons[i] && <img src={icons[i]} alt="" />}
               <span className="brand text-lg">{name}</span>
             </motion.button>
