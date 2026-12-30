@@ -1,0 +1,15 @@
+@import "tailwindcss";
+body{min-height:100dvh;color:#f6fff9;color-scheme:dark;background:radial-gradient(90% 70% at 50% 30%,#14794f,#06301f 75%) fixed}
+.card{display:block;border-radius:1.25rem;background:#fff8e7;color:#06301f;padding:1.1rem;box-shadow:0 6px 0 #c99a3a;transition:translate .15s}
+.card:hover{translate:0 -3px}
+.match{display:block;border-width:2px;border-radius:1rem;padding:.8rem 1.1rem;text-align:left;box-shadow:0 5px 0 #0004;transition:translate .15s}
+.match:hover{translate:6px 0}.match b{display:block;font-size:1.15rem}.match span{font-size:.85rem;opacity:.85}
+.hand{aspect-ratio:4/3}.hand canvas{display:block;filter:drop-shadow(10px 16px 0 #0005)}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+/* Motif inspiré du wax : cercles concentriques sur fond de nuit. */
+.wax{background:repeating-radial-gradient(circle at 0 0,#0000 0 34px,#ff8a1f14 34px 40px),repeating-radial-gradient(circle at 100% 100%,#0000 0 34px,#14a06a1c 34px 40px),#1a1033}
+.ticket{display:block;border-radius:1.1rem;padding:1rem 1.3rem;text-align:left;box-shadow:6px 6px 0 #0007;border-left:10px dotted #1a103355;transition:translate .15s,rotate .15s}
+.ticket:hover{translate:0 -3px;rotate:-1deg}.ticket b{display:block;font-size:1.35rem;font-weight:800}.ticket span{font-size:.9rem}
+.brand{font-family:"Lilita One",system-ui,sans-serif;letter-spacing:.02em}
+.flip{transform:scaleY(-1)}.flip .hand canvas{filter:drop-shadow(10px -16px 0 #0005)}
+.ticket{padding-block:clamp(.55rem,1.4vh,1rem)}
