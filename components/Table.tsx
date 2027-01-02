@@ -5,6 +5,7 @@ import Hand3D from "@/components/Hand3D";
 import { shareCard } from "@/lib/share";
 import { useArm } from "@/lib/arm";
 import { db } from "@/lib/db";
+import { muted, setMuted, sounds, unlock } from "@/lib/sound";
 import { judge, MOVES, type Move, type Outcome } from "@/lib/game";
 
 export type Result = { mine: Move; theirs: Move; n: number };
@@ -17,6 +18,12 @@ export default function Table({ them, target, score, locked, result, over, onPla
   const [log, setLog] = useState<Result[]>([]);
   const [time, setTime] = useState(20);
   const arm = useArm();
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    setOff(muted());
+    window.addEventListener("pointerdown", unlock);
+    return () => window.removeEventListener("pointerdown", unlock);
+  }, []);
   const [me, setMe] = useState("Moi");
   useEffect(() => {
     db?.auth.getUser().then(async ({ data }) => {
@@ -31,7 +38,8 @@ export default function Table({ them, target, score, locked, result, over, onPla
   useEffect(() => {
     if (!result) { setLog([]); setPhase("choose"); return; }
     setPhase("shake");
-    const a = setTimeout(() => { setPhase("show"); setLog((l) => [...l.slice(-9), result]); }, 1500);
+    sounds.shake();
+    const a = setTimeout(() => { setPhase("show"); sounds[judge(result.mine, result.theirs)](); setLog((l) => [...l.slice(-9), result]); }, 1500);
     const b = setTimeout(() => setPhase("choose"), 4000);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [result?.n]); // eslint-disable-line
@@ -41,6 +49,7 @@ export default function Table({ them, target, score, locked, result, over, onPla
   useEffect(() => {
     if (!open) return;
     if (time <= 0) { onPlay(Math.floor(Math.random() * 3) as Move); return; }
+    if (time <= 5) sounds.tick();
     const id = setTimeout(() => setTime(time - 1), 1000);
     return () => clearTimeout(id);
   }, [open, time]); // eslint-disable-line
@@ -59,6 +68,7 @@ export default function Table({ them, target, score, locked, result, over, onPla
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3">
+        <button onClick={() => { setMuted(!off); setOff(!off); unlock(); }} aria-pressed={!off} className="self-end rounded-full bg-black/30 px-3 py-1 text-xs font-bold">{off ? "🔇 Son coupé" : "🔊 Son"}</button>
         {stake && <p className="rounded-full bg-orange-500 px-4 py-1 font-bold text-[#1a1033]">La mise : {stake}</p>}
         <div className="flex items-center gap-4">
           {[0, 1].map((side) => (
@@ -127,7 +137,7 @@ export default function Table({ them, target, score, locked, result, over, onPla
 
         <div className="flex justify-center gap-3">
           {MOVES.map((name, i) => (
-            <motion.button key={name} disabled={!open} onClick={() => onPlay(i as Move)} whileHover={{ y: -12, rotate: 0 }} whileTap={{ scale: 0.92 }}
+            <motion.button key={name} disabled={!open} onClick={() => { unlock(); sounds.pick(); onPlay(i as Move); }} whileHover={{ y: -12, rotate: 0 }} whileTap={{ scale: 0.92 }}
               style={{ rotate: (i - 1) * 6 }} className={`h-28 w-24 rounded-2xl sm:h-36 border-2 bg-emerald-950 p-2 font-bold shadow-xl disabled:opacity-40 ${locked === i ? "border-amber-300" : "border-white/20"}`}>
               {icons[i] && <img src={icons[i]} alt="" />}
               <span className="brand text-lg">{name}</span>
