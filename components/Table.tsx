@@ -8,11 +8,11 @@ import { db } from "@/lib/db";
 import { judge, MOVES, type Move, type Outcome } from "@/lib/game";
 
 export type Result = { mine: Move; theirs: Move; n: number };
-type Props = { them: string; target: number; score: [number, number]; locked: Move | null; result: Result | null; over: boolean; onPlay: (m: Move) => void; onAgain: () => void; stake?: string };
+type Props = { them: string; target: number; score: [number, number]; locked: Move | null; result: Result | null; over: boolean; onPlay: (m: Move) => void; onAgain: () => void; stake?: string; againLabel?: string };
 const COLOR: Record<Outcome, string> = { win: "bg-blue-600", lose: "bg-red-600", draw: "bg-slate-500" };
 const WORD: Record<Outcome, string> = { win: "Gagné !", lose: "Perdu…", draw: "Égalité" };
 
-export default function Table({ them, target, score, locked, result, over, onPlay, onAgain, stake = "" }: Props) {
+export default function Table({ them, target, score, locked, result, over, onPlay, onAgain, stake = "", againLabel = "Rejouer" }: Props) {
   const [phase, setPhase] = useState<"choose" | "shake" | "show">("choose");
   const [log, setLog] = useState<Result[]>([]);
   const [time, setTime] = useState(20);
@@ -106,7 +106,7 @@ export default function Table({ them, target, score, locked, result, over, onPla
               <>
                 <p className="brand text-3xl text-amber-300 sm:text-4xl">{won ? "Victoire" : "Défaite"}</p>
                 <p className="brand text-3xl sm:text-5xl">{score[0]} – {score[1]}</p>
-                <div className="flex gap-2 text-sm"><button onClick={onAgain} className="pointer-events-auto rounded-full bg-amber-300 px-6 py-2 font-bold text-emerald-950">Rejouer</button>
+                <div className="flex gap-2 text-sm"><button onClick={onAgain} className="pointer-events-auto rounded-full bg-amber-300 px-6 py-2 font-bold text-emerald-950">{againLabel}</button>
                 <button onClick={() => shareCard({ me, them, score, stake, icons, rounds: log })} className="pointer-events-auto rounded-full bg-white/15 px-6 py-2 font-bold">Partager ma carte</button></div>
               </>
             ) : (

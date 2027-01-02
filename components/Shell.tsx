@@ -10,7 +10,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           <img src="/logo.svg" alt="" className="h-12 w-12 -rotate-6 rounded-2xl bg-amber-50 p-1 shadow-[4px_4px_0_#ff8a1f]" />
           <span className="brand text-3xl">Chifoumi</span>
         </Link>
-        {[["/classe", "Match classé"], ["/classement", "Classement"], ["/compte", "Profil"]].map(([href, name]) => (
+        {[["/classe", "Match classé"], ["/tournoi", "Tournoi"], ["/classement", "Classement"], ["/compte", "Profil"]].map(([href, name]) => (
           <Link key={href} href={href} className="flex-1 whitespace-nowrap rounded-full bg-white/10 px-2 py-2 text-center text-xs sm:flex-none sm:px-4 sm:text-sm">{name}</Link>
         ))}
       </nav>
