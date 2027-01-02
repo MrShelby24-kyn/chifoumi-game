@@ -6,7 +6,7 @@ import Table, { type Result } from "@/components/Table";
 import { db } from "@/lib/db";
 import { type Move } from "@/lib/game";
 
-type State = { opponent: string | null; rating: number; me: number; them: number; mine: Move | null; last: Move[] | null; won: boolean | null; delta: number | null };
+type State = { bot: number | null; opponent: string | null; rating: number; me: number; them: number; mine: Move | null; last: Move[] | null; won: boolean | null; delta: number | null };
 
 export default function Ranked() {
   const [duel, setDuel] = useState<string | null>(null);
@@ -34,6 +34,23 @@ export default function Ranked() {
     return () => clearInterval(id);
   }, [duel]);
 
+  // Tant qu’il n’y a personne : on relance la recherche, puis un bot prend la place après 15 s.
+  const waiting = !!duel && !s?.opponent;
+  useEffect(() => {
+    if (!waiting) return;
+    const start = Date.now();
+    const id = setInterval(async () => {
+      if (Date.now() - start > 15000) {
+        const { error } = await db!.rpc("start_bot", { d: duel });
+        if (error) setMsg(error.message.includes("limite") ? "Limite de 10 matchs contre des bots par jour atteinte. On attend un vrai joueur." : "Bot indisponible.");
+      } else {
+        const { data } = await db!.rpc("find_match");
+        if (data && data !== duel) { setS(null); setDuel(data); }
+      }
+    }, 3000 + Math.random() * 1000);
+    return () => clearInterval(id);
+  }, [waiting, duel]);
+
   async function play(m: Move) {
     const { error } = await db!.rpc("duel_play", { d: duel, m });
     if (error) return setMsg("Coup refusé.");
@@ -47,11 +64,11 @@ export default function Ranked() {
       {!duel ? (
         <button onClick={search} className="ticket mx-auto bg-orange-500 text-[#1a1033]"><b>Chercher un adversaire</b><span>Le premier à 3 manches gagne</span></button>
       ) : !s?.opponent ? (
-        <p className="brand animate-pulse text-3xl">Recherche d’un adversaire…</p>
+        <p className="brand animate-pulse text-3xl">Recherche d’un adversaire… <span className="mt-2 block text-base">Sans joueur après 15 secondes, un adversaire IA te défie.</span></p>
       ) : (
         <>
-          <p className="mb-2">Contre <b>{s.opponent}</b> ({s.rating} points){over ? `, ${s.won ? "+" : "-"}${s.delta} points` : ""}</p>
-          <Table key={duel} them={s.opponent} target={3} score={[s.me, s.them]} locked={s.mine} result={result} over={!!over} onPlay={play} onAgain={search} />
+          <p className="mb-2">Contre <b>{s.opponent}</b> {s.bot ? <span className="rounded-full bg-violet-500 px-2 py-0.5 text-xs font-bold" title="Joueur contrôlé par l’ordinateur">IA</span> : `(${s.rating} points)`}{over ? `, ${s.won ? "+" : "-"}${s.delta} points` : ""}</p>
+          <Table key={duel} them={s.bot ? `${s.opponent} · IA` : s.opponent} target={3} score={[s.me, s.them]} locked={s.mine} result={result} over={!!over} onPlay={play} onAgain={search} />
         </>
       )}
       <p role="alert" className="py-3">{msg} {msg && <Link href="/compte" className="underline">Profil</Link>}</p>

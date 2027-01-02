@@ -42,7 +42,7 @@ export default function Home({ onPlay }: { onPlay: () => void }) {
               <b>Match classé</b><span>Adversaire au hasard, tes points sont en jeu</span>
             </Link>
             <Link href="/online" className="ticket bg-amber-50 text-[#1a1033]">
-              <b>Défier un môgô</b><span>Envoie ton code, il rejoint le duel</span>
+              <b>Salon privé entre amis</b><span>Crée un code, ton môgô le rejoint</span>
             </Link>
             <button onClick={onPlay} className="ticket bg-emerald-500 text-[#05251a]">
               <b>S’échauffer contre l’IA</b><span>Sans compte, tout de suite</span>

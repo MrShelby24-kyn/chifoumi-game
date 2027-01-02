@@ -13,3 +13,7 @@ body{font-family:"Bricolage Grotesque",system-ui,sans-serif}
 .brand{font-family:"Lilita One",system-ui,sans-serif;letter-spacing:.02em}
 .flip{transform:scaleY(-1)}.flip .hand canvas{filter:drop-shadow(10px -16px 0 #0005)}
 .ticket{padding-block:clamp(.55rem,1.4vh,1rem)}
+/* Téléphone : pas de bords blancs quand la page rebondit en haut ou en bas. */
+html{background-color:#06301f;overscroll-behavior:none}
+html:has(.wax){background-color:#1a1033}
+body{overscroll-behavior:none}
