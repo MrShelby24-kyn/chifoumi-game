@@ -23,7 +23,11 @@ export default function Ranked() {
 
   async function search() {
     const { data, error } = await db!.rpc("find_match");
-    if (error) return setMsg("Connectez-vous dans « Profil » pour jouer en classé.");
+    if (error) {
+      // On n’invite à se connecter que si personne n’est connecté ; sinon on montre la vraie erreur.
+      const { data: auth } = await db!.auth.getSession();
+      return setMsg(auth.session ? `La recherche a échoué : ${error.message}` : "Connectez-vous dans « Profil » pour jouer en classé.");
+    }
     setMsg(""); setS(null); setResult(null); setPending(false); setDuel(data);
   }
   useEffect(() => {
