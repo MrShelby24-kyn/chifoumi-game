@@ -45,7 +45,7 @@ export default function Home({ onPlay }: { onPlay: () => void }) {
               <b>Salon privé entre amis</b><span>Crée un code, ton môgô le rejoint</span>
             </Link>
             <Link href="/tournoi" className="ticket bg-violet-500 text-white">
-              <b>Tournoi entre amis</b><span>4, 8 ou 16 joueurs, jusqu’à la finale</span>
+              <b>Tournoi</b><span>Entre amis ou contre des inconnus, jusqu’à la finale</span>
             </Link>
             <button onClick={onPlay} className="ticket bg-emerald-500 text-[#05251a]">
               <b>S’échauffer contre l’IA</b><span>Sans compte, tout de suite</span>

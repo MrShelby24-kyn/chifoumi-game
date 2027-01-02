@@ -6,7 +6,7 @@ import Watch from "@/components/Watch";
 import { db } from "@/lib/db";
 
 type Match = { round: number; pos: number; a: string; b: string; s1: number; s2: number; winner: 1 | 2 | null };
-type Tour = { size: number; started: boolean; players: string[]; mine: string | null; matches: Match[] | null };
+type Tour = { size: number; started: boolean; players: string[]; mine: string | null; matches: Match[] | null; public: boolean; next: string | null; member: boolean; voted: boolean; votes: number };
 const NAMES: Record<number, string> = { 2: "Finale", 4: "Demi-finales", 8: "Quarts de finale", 16: "8es de finale" };
 
 export default function Tournament() {
@@ -16,12 +16,18 @@ export default function Tournament() {
   const [duel, setDuel] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [ids, setIds] = useState<Record<string, string>>({});
+  const [declined, setDeclined] = useState(false);
   const [watching, setWatching] = useState<string | null>(null);
   useEffect(() => { setInput(new URLSearchParams(location.search).get("code") ?? ""); }, []);
 
   const fail = (m: string) => setMsg(m.includes("connexion") ? "Connectez-vous dans « Profil » pour jouer un tournoi." : m);
   async function create(n: number) {
     const { data, error } = await db!.rpc("tour_create", { n });
+    if (error) return fail(error.message);
+    setMsg(""); setCode(data);
+  }
+  async function online(n: number) {
+    const { data, error } = await db!.rpc("tour_public", { n });
     if (error) return fail(error.message);
     setMsg(""); setCode(data);
   }
@@ -39,7 +45,7 @@ export default function Tournament() {
       setT(data);
       const { data: matchIds } = await db!.rpc("tour_matches_ids", { c: code });
       setIds(matchIds ?? {});
-      if (data.mine) setDuel(data.mine);
+      if (data.next && data.member) { setDuel(null); setWatching(null); setT(null); setDeclined(false); setCode(data.next); }
     };
     refresh();
     const id = setInterval(refresh, 2000);
@@ -53,8 +59,12 @@ export default function Tournament() {
     <Shell>
       {duel ? <Duel key={duel} id={duel} onDone={() => setDuel(null)} /> : watching ? <Watch key={watching} id={watching} onBack={() => setWatching(null)} /> : !code ? (
         <div className="mx-auto flex max-w-sm flex-col gap-3">
-          <h1 className="brand text-4xl">Tournoi entre amis</h1>
-          <p>Pour le plaisir : aucun point en jeu.</p>
+          <h1 className="brand text-4xl">Tournoi</h1>
+          <b>Contre des inconnus : tes points sont en jeu</b>
+          <div className="flex gap-2">
+            {[4, 8, 16].map((n) => <button key={n} onClick={() => online(n)} className="flex-1 rounded-2xl bg-violet-500 py-4 font-bold">À {n}</button>)}
+          </div>
+          <p>Entre amis, pour le plaisir :</p>
           <div className="flex gap-2">
             {[4, 8, 16].map((n) => <button key={n} onClick={() => create(n)} className="flex-1 rounded-2xl bg-orange-500 py-4 font-bold text-[#1a1033]">Créer à {n}</button>)}
           </div>
@@ -75,6 +85,7 @@ export default function Tournament() {
           ) : (
             <>
               {final && <p className="brand my-3 text-4xl text-amber-300">🏆 Champion : {final.winner === 1 ? final.a : final.b}</p>}
+              {t.mine && <button onClick={() => setDuel(t.mine)} className="ticket mx-auto my-3 animate-pulse bg-orange-500 text-[#1a1033]"><b>Jouer mon match</b><span>Entre vite : 30 secondes d’absence et c’est forfait</span></button>}
               <div className="my-4 flex gap-3 overflow-x-auto text-left">
                 {rounds.map((players, r) => (
                   <div key={players} className="flex min-w-44 flex-1 flex-col justify-around gap-3">
@@ -100,6 +111,16 @@ export default function Tournament() {
             </>
           )}
         </>
+      )}
+      {final && t?.member && !t.next && !declined && !duel && !watching && (
+        <div role="dialog" aria-label="Revanche" className="fixed inset-0 z-20 grid place-items-center bg-black/70 p-4">
+          <div className="w-full max-w-sm rounded-3xl border border-amber-300 bg-[#1a1033] p-6">
+            <h2 className="brand text-3xl">On reprend ?</h2>
+            <p className="my-2">{t.votes} / {t.size} joueurs ont accepté. Nouveau tirage quand tout le monde est d’accord.</p>
+            <button disabled={t.voted} onClick={() => db!.rpc("tour_vote", { c: code })} className="w-full rounded-2xl bg-orange-500 py-3 font-bold text-[#1a1033] disabled:opacity-60">{t.voted ? "En attente des autres…" : "J’accepte"}</button>
+            <button onClick={() => setDeclined(true)} className="mt-3 underline">Non merci</button>
+          </div>
+        </div>
       )}
       <p role="status" className="py-3">{msg}</p>
     </Shell>

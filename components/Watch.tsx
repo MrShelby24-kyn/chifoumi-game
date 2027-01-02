@@ -40,7 +40,7 @@ export default function Watch({ id, onBack }: { id: string; onBack: () => void }
           </div>
           <div className="rounded-2xl bg-black/40 p-3 text-left">
             <ul className="max-h-48 space-y-1 overflow-y-auto">
-              {!v.comments && <li className="text-sm opacity-70">Aucun commentaire. Les deux joueurs ne les voient pas pendant le match.</li>}
+              {!v.comments && <li className="text-sm opacity-70">Aucun commentaire. Les joueurs les lisent, sans pouvoir répondre.</li>}
               {v.comments?.map((c) => <li key={c.id}><b className="text-amber-300">{c.who}</b> {c.body}</li>)}
             </ul>
             <form onSubmit={send} className="mt-2 flex gap-2">
